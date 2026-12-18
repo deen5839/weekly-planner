@@ -287,10 +287,10 @@
         if (listEl) {
           listEl.innerHTML += `
             <li class="task-item">
-              <span class="task-content ${t.done ? 'completed' : ''}" onclick="toggleTask(${realIndex})">
-                <input type="checkbox" ${t.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleTask(${realIndex})">
+              <label class="task-content ${t.done ? 'completed' : ''}">
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${realIndex})">
                 <span>${t.text}</span>
-              </span>
+              </label>
               <div class="task-actions">
                 <button class="btn-icon-cal" title="加入手機行事曆" onclick="event.stopPropagation(); downloadTaskICS(${realIndex})">📅 加行事曆</button>
                 <button class="del-btn" onclick="deleteTask(${realIndex})">✕</button>
