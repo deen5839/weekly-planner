@@ -101,7 +101,12 @@
       margin-top: 3px;
       flex-shrink: 0;
     }
-    .completed { text-decoration: line-through; color: var(--text-muted); }
+    /* 確保刪除線精準套用在已完成的文字上 */
+    .completed,
+    .task-content.completed span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
     
     .task-actions { 
       display: flex; 
@@ -222,12 +227,23 @@
       if (!input.value.trim()) return;
       store.habits.push({ text: input.value.trim(), done: false });
       input.value = '';
-      renderHabits();
       saveData();
+      renderHabits();
     }
 
-    function toggleHabit(idx) { store.habits[idx].done = !store.habits[idx].done; renderHabits(); saveData(); }
-    function deleteHabit(idx) { store.habits.splice(idx, 1); renderHabits(); saveData(); }
+    function toggleHabit(idx) {
+      if (!store.habits[idx]) return;
+      store.habits[idx].done = !store.habits[idx].done;
+      saveData();
+      renderHabits();
+    }
+
+    function deleteHabit(idx) {
+      if (!store.habits[idx]) return;
+      store.habits.splice(idx, 1);
+      saveData();
+      renderHabits();
+    }
 
     function renderHabits() {
       const list = document.getElementById('habitList');
@@ -308,15 +324,26 @@
       const task = { text, day, time, done: false };
       store.tasks.push(task);
       document.getElementById('taskInput').value = '';
-      renderGrid();
       saveData();
+      renderGrid();
       if (downloadCalendar) {
         downloadICSForTask(task);
       }
     }
 
-    function toggleTask(i) { store.tasks[i].done = !store.tasks[i].done; renderGrid(); saveData(); }
-    function deleteTask(i) { store.tasks.splice(i, 1); renderGrid(); saveData(); }
+    function toggleTask(i) {
+      if (!store.tasks[i]) return;
+      store.tasks[i].done = !store.tasks[i].done;
+      saveData();
+      renderGrid();
+    }
+
+    function deleteTask(i) {
+      if (!store.tasks[i]) return;
+      store.tasks.splice(i, 1);
+      saveData();
+      renderGrid();
+    }
 
     function exportMarkdown() {
       let md = `# 📝 本週核心目標\n${store.goal || '未設定'}\n\n`;
@@ -499,8 +526,8 @@ END:VCALENDAR`;
       store.habits = newHabits;
       store.tasks = newTasks;
       
-      init();
       saveData();
+      init();
       document.getElementById('importInput').value = '';
       alert('🎉 成功！Markdown 檔案匯入成功！');
     }
