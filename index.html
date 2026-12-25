@@ -53,7 +53,7 @@
     }
 
     .import-box { background: var(--card-bg); border: 1px solid var(--accent-border); border-radius: var(--border-radius); padding: 1rem; max-width: 1300px; margin: 0 auto 1.5rem auto; box-shadow: var(--shadow); }
-    .import-box textarea { width: 100%; height: 90px; border: 1px solid var(--accent-border); border-radius: 4px; padding: 0.5rem; background: #faf8f5; font-size: 0.85rem; resize: vertical; outline: none; }
+    .import-box textarea { width: 100%; height: 90px; border: 1px solid var(--accent-border); border-radius: 4px; padding: 0.5rem; background: #faf8f5; font-size: 0.85rem; resize: vertical; outline: none; color: var(--text-main); }
 
     .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; max-width: 1300px; margin: 0 auto 1.5rem auto; }
     .dash-card { background: var(--card-bg); border: 1px solid var(--accent-border); border-radius: var(--border-radius); padding: 1.2rem; box-shadow: var(--shadow); }
@@ -63,10 +63,10 @@
     .progress-bar-fill { height: 100%; background: var(--accent-matcha); width: 0%; transition: width 0.3s ease; }
 
     .controls { background: var(--card-bg); padding: 1rem; border-radius: var(--border-radius); border: 1px solid var(--accent-border); max-width: 1300px; margin: 0 auto 1.5rem auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .controls input, .controls select { padding: 0.5rem; border: 1px solid var(--accent-border); border-radius: 4px; outline: none; background: #faf8f5; }
+    .controls input, .controls select { padding: 0.5rem; border: 1px solid var(--accent-border); border-radius: 4px; outline: none; background: #faf8f5; color: var(--text-main); }
     .controls input[type="text"] { flex: 2; min-width: 180px; }
 
-    /* 修正：讓「日曜日 Sun」跟前面六張卡片寬度完全一致並置中 */
+    /* 讓「日曜日 Sun」跟前面六張卡片寬度完全一致並置中 */
     .planner-grid {
       display: flex;
       flex-wrap: wrap;
@@ -101,7 +101,7 @@
     
     .time-block { padding: 0.6rem; border-bottom: 1px dashed var(--accent-border); }
     .time-block:last-child { border-bottom: none; }
-    .time-title { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 4px; }
+    .time-title { font-size: 0.8rem; color: var(--text-main); font-weight: 600; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 4px; }
     
     .task-list { list-style: none; }
     
@@ -113,6 +113,7 @@
       font-size: 0.88rem; 
       border-bottom: 1px dotted #eae5dd;
       gap: 6px;
+      color: var(--text-main);
     }
     .task-item:last-child { border-bottom: none; }
     
@@ -124,12 +125,18 @@
       flex: 1; 
       line-height: 1.4;
       word-break: break-word;
+      color: var(--text-main) !important;
+      opacity: 1 !important;
+    }
+    .task-content span {
+      color: var(--text-main) !important;
+      opacity: 1 !important;
     }
     .task-content input[type="checkbox"] {
       margin-top: 3px;
       flex-shrink: 0;
     }
-    /* 修正：保留刪除線，但文字維持原本的深色、不要變淡 */
+    /* 保留刪除線，但無論是否打勾，文字顏色都統一為一樣深 */
     .completed,
     .task-content.completed span,
     .task-content input[type="checkbox"]:checked + span {
@@ -171,7 +178,7 @@
   <div class="dashboard">
     <div class="dash-card">
       <h2>🎯 本週核心目標</h2>
-      <textarea id="weeklyGoal" style="width:100%; height:80px; border:1px solid var(--accent-border); padding:0.5rem; border-radius:4px; resize:none; outline:none; background:#faf8f5;" placeholder="寫下本週最重要突破的 1~2 件大事..."></textarea>
+      <textarea id="weeklyGoal" style="width:100%; height:80px; border:1px solid var(--accent-border); padding:0.5rem; border-radius:4px; resize:none; outline:none; background:#faf8f5; color:var(--text-main);" placeholder="寫下本週最重要突破的 1~2 件大事..."></textarea>
     </div>
 
     <div class="dash-card">
@@ -181,7 +188,7 @@
       </h2>
       <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
       <div style="margin-top:0.8rem; display:flex; gap:5px;">
-        <input type="text" id="habitInput" placeholder="新增每日習慣..." style="flex:1; padding:0.4rem; border:1px solid var(--accent-border); border-radius:4px;">
+        <input type="text" id="habitInput" placeholder="新增每日習慣..." style="flex:1; padding:0.4rem; border:1px solid var(--accent-border); border-radius:4px; color:var(--text-main);">
         <button class="btn" onclick="addHabit()">新增</button>
       </div>
       <ul id="habitList" style="list-style:none; margin-top:0.6rem;"></ul>
@@ -283,7 +290,7 @@
         if (h.done) doneCount++;
         list.innerHTML += `
           <li style="display:flex; justify-content:space-between; align-items:center; padding:0.2rem 0;">
-            <label style="cursor:pointer; font-size:0.88rem;" class="${h.done ? 'completed' : ''}">
+            <label style="cursor:pointer; font-size:0.88rem; color:var(--text-main);" class="${h.done ? 'completed' : ''}">
               <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHabit(${i})"> ${h.text}
             </label>
             <button class="del-btn" onclick="deleteHabit(${i})">✕</button>
@@ -492,87 +499,4 @@ END:VCALENDAR`;
     }
 
     function downloadTaskICS(index) {
-      const task = store.tasks[index];
-      if (!task) return;
-      downloadICSForTask(task);
-    }
-
-    function parseFromTextarea() {
-      const mdText = document.getElementById('importInput').value.trim();
-      if (!mdText) {
-        alert('請先在文字框貼上 Markdown 文字喔！');
-        return;
-      }
-
-      let newGoal = '';
-      let newHabits = [];
-      let newTasks = [];
-
-      const lines = mdText.split('\n');
-      let currentSection = '';
-      let currentDay = '';
-      let currentTime = '09:00';
-
-      lines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-
-        if (trimmed.includes('本週核心目標')) { currentSection = 'goal'; return; }
-        if (trimmed.includes('習慣追蹤器')) { currentSection = 'habits'; return; }
-        if (trimmed.includes('週間排程')) { currentSection = 'tasks'; return; }
-
-        if (currentSection === 'goal') {
-          if (trimmed !== '未設定' && !trimmed.startsWith('#')) newGoal += trimmed + ' ';
-        } else if (currentSection === 'habits') {
-          if (trimmed.includes('[') && trimmed.includes(']')) {
-            const isDone = trimmed.includes('[x]') || trimmed.includes('[X]');
-            const hText = trimmed.replace(/.*\[[ xX]\]/, '').trim();
-            if (hText) newHabits.push({ text: hText, done: isDone });
-          }
-        } else if (currentSection === 'tasks') {
-          if (trimmed.includes('Mon') || trimmed.includes('一')) currentDay = 'Mon';
-          else if (trimmed.includes('Tue') || trimmed.includes('二')) currentDay = 'Tue';
-          else if (trimmed.includes('Wed') || trimmed.includes('三')) currentDay = 'Wed';
-          else if (trimmed.includes('Thu') || trimmed.includes('四')) currentDay = 'Thu';
-          else if (trimmed.includes('Fri') || trimmed.includes('五')) currentDay = 'Fri';
-          else if (trimmed.includes('Sat') || trimmed.includes('六')) currentDay = 'Sat';
-          else if (trimmed.includes('Sun') || trimmed.includes('日')) currentDay = 'Sun';
-
-          if (trimmed.includes('上午')) currentTime = '09:00';
-          else if (trimmed.includes('下午')) currentTime = '14:00';
-          else if (trimmed.includes('晚上')) currentTime = '19:00';
-
-          if (trimmed.includes('[') && trimmed.includes(']')) {
-            const isDone = trimmed.includes('[x]') || trimmed.includes('[X]');
-            const tText = trimmed.replace(/.*\[[ xX]\]/, '').trim();
-            if (tText && currentDay) {
-              newTasks.push({ text: tText, day: currentDay, time: currentTime, done: isDone });
-            }
-          }
-        }
-      });
-
-      store.goal = newGoal.trim();
-      store.habits = newHabits;
-      store.tasks = newTasks;
-      
-      saveData();
-      init();
-      document.getElementById('importInput').value = '';
-      alert('🎉 成功！Markdown 檔案匯入成功！');
-    }
-
-    function resetTemplate() {
-      if (confirm('確定要清空並重置所有內容嗎？')) {
-        try {
-          localStorage.removeItem('pro_weekly_data');
-        } catch(e) {}
-        location.reload();
-      }
-    }
-
-    // 啟動初始化
-    init();
-  </script>
-</body>
-</html>
+      const task = store.tasks
