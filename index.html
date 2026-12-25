@@ -66,8 +66,26 @@
     .controls input, .controls select { padding: 0.5rem; border: 1px solid var(--accent-border); border-radius: 4px; outline: none; background: #faf8f5; }
     .controls input[type="text"] { flex: 2; min-width: 180px; }
 
-    .planner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; max-width: 1300px; margin: 0 auto; }
-    .day-card { background: var(--card-bg); border-radius: var(--border-radius); border: 1px solid var(--accent-border); box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    /* 修正：改用 Flex 置中排版，讓最後一張「日曜日 Sun」自動置中 */
+    .planner-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.2rem;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .day-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      border: 1px solid var(--accent-border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 320px;
+      max-width: 410px;
+      min-width: 280px;
+    }
     .day-header { background: #f2eee9; padding: 0.6rem; text-align: center; border-bottom: 1px solid var(--accent-border); }
     .day-header h3 { font-size: 1rem; color: var(--text-main); font-weight: 600; }
     
@@ -101,11 +119,13 @@
       margin-top: 3px;
       flex-shrink: 0;
     }
-    /* 確保刪除線精準套用在已完成的文字上 */
+    /* 修正：確保打勾後文字一定出現刪除線並變灰 */
     .completed,
-    .task-content.completed span {
-      text-decoration: line-through;
-      color: var(--text-muted);
+    .task-content.completed span,
+    .task-content input[type="checkbox"]:checked + span {
+      text-decoration: line-through !important;
+      color: #a8a29e !important;
+      opacity: 0.75;
     }
     
     .task-actions { 
