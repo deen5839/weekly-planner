@@ -53,7 +53,7 @@
     }
 
     .import-box { background: var(--card-bg); border: 1px solid var(--accent-border); border-radius: var(--border-radius); padding: 1rem; max-width: 1300px; margin: 0 auto 1.5rem auto; box-shadow: var(--shadow); }
-    .import-box textarea { width: 100%; height: 90px; border: 1px solid var(--accent-border); border-radius: 4px; padding: 0.5rem; background: #faf8f5; font-size: 0.85rem; resize: vertical; outline: none; }
+    .import-box textarea { width: 100%; height: 90px; border: 1px solid var(--accent-border); border-radius: 4px; padding: 0.5rem; background: #faf8f5; font-size: 0.85rem; resize: vertical; outline: none; color: var(--text-main); }
 
     .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; max-width: 1300px; margin: 0 auto 1.5rem auto; }
     .dash-card { background: var(--card-bg); border: 1px solid var(--accent-border); border-radius: var(--border-radius); padding: 1.2rem; box-shadow: var(--shadow); }
@@ -63,17 +63,45 @@
     .progress-bar-fill { height: 100%; background: var(--accent-matcha); width: 0%; transition: width 0.3s ease; }
 
     .controls { background: var(--card-bg); padding: 1rem; border-radius: var(--border-radius); border: 1px solid var(--accent-border); max-width: 1300px; margin: 0 auto 1.5rem auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .controls input, .controls select { padding: 0.5rem; border: 1px solid var(--accent-border); border-radius: 4px; outline: none; background: #faf8f5; }
+    .controls input, .controls select { padding: 0.5rem; border: 1px solid var(--accent-border); border-radius: 4px; outline: none; background: #faf8f5; color: var(--text-main); }
     .controls input[type="text"] { flex: 2; min-width: 180px; }
 
-    .planner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; max-width: 1300px; margin: 0 auto; }
-    .day-card { background: var(--card-bg); border-radius: var(--border-radius); border: 1px solid var(--accent-border); box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    /* 讓「日曜日 Sun」跟前面六張卡片寬度完全一致並置中 */
+    .planner-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.2rem;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .day-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      border: 1px solid var(--accent-border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      flex: 0 0 calc((100% - 2.4rem) / 3);
+      min-width: 280px;
+    }
+    @media (max-width: 920px) {
+      .day-card {
+        flex: 0 0 calc((100% - 1.2rem) / 2);
+      }
+    }
+    @media (max-width: 620px) {
+      .day-card {
+        flex: 0 0 100%;
+      }
+    }
+
     .day-header { background: #f2eee9; padding: 0.6rem; text-align: center; border-bottom: 1px solid var(--accent-border); }
     .day-header h3 { font-size: 1rem; color: var(--text-main); font-weight: 600; }
     
     .time-block { padding: 0.6rem; border-bottom: 1px dashed var(--accent-border); }
     .time-block:last-child { border-bottom: none; }
-    .time-title { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 4px; }
+    .time-title { font-size: 0.8rem; color: var(--text-main); font-weight: 600; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 4px; }
     
     .task-list { list-style: none; }
     
@@ -85,6 +113,7 @@
       font-size: 0.88rem; 
       border-bottom: 1px dotted #eae5dd;
       gap: 6px;
+      color: var(--text-main);
     }
     .task-item:last-child { border-bottom: none; }
     
@@ -101,7 +130,27 @@
       margin-top: 3px;
       flex-shrink: 0;
     }
-    .completed { text-decoration: line-through; color: var(--text-muted); }
+   /* 強制全站任務、時段、習慣文字統一為純黑加粗 */
+    .time-title,
+    .task-item,
+    .task-content,
+    .task-content span,
+    .completed,
+    .task-content.completed,
+    .task-content.completed span,
+    .task-content input[type="checkbox"]:checked + span,
+    #habitList label {
+      color: #000000 !important;
+      opacity: 1 !important;
+      font-weight: 500;
+    }
+    /* 只保留刪除線，不改任何顏色與透明度 */
+    .completed,
+    .task-content.completed span,
+    .task-content input[type="checkbox"]:checked + span {
+      text-decoration: line-through !important;
+      text-decoration-color: #222222 !important;
+    }
     
     .task-actions { 
       display: flex; 
@@ -136,7 +185,7 @@
   <div class="dashboard">
     <div class="dash-card">
       <h2>🎯 本週核心目標</h2>
-      <textarea id="weeklyGoal" style="width:100%; height:80px; border:1px solid var(--accent-border); padding:0.5rem; border-radius:4px; resize:none; outline:none; background:#faf8f5;" placeholder="寫下本週最重要突破的 1~2 件大事..."></textarea>
+      <textarea id="weeklyGoal" style="width:100%; height:80px; border:1px solid var(--accent-border); padding:0.5rem; border-radius:4px; resize:none; outline:none; background:#faf8f5; color:var(--text-main);" placeholder="寫下本週最重要突破的 1~2 件大事..."></textarea>
     </div>
 
     <div class="dash-card">
@@ -146,7 +195,7 @@
       </h2>
       <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
       <div style="margin-top:0.8rem; display:flex; gap:5px;">
-        <input type="text" id="habitInput" placeholder="新增每日習慣..." style="flex:1; padding:0.4rem; border:1px solid var(--accent-border); border-radius:4px;">
+        <input type="text" id="habitInput" placeholder="新增每日習慣..." style="flex:1; padding:0.4rem; border:1px solid var(--accent-border); border-radius:4px; color:var(--text-main);">
         <button class="btn" onclick="addHabit()">新增</button>
       </div>
       <ul id="habitList" style="list-style:none; margin-top:0.6rem;"></ul>
@@ -177,13 +226,15 @@
 
   <script>
     const days = [
-      { id: 'Mon', title: '月曜日 Mon' }, { id: 'Tue', title: '火曜日 Tue' },
-      { id: 'Wed', title: '水曜日 Wed' }, { id: 'Thu', title: '木曜日 Thu' },
-      { id: 'Fri', title: '金曜日 Fri' }, { id: 'Sat', title: '土曜日 Sat' },
+      { id: 'Mon', title: '月曜日 Mon' },
+      { id: 'Tue', title: '火曜日 Tue' },
+      { id: 'Wed', title: '水曜日 Wed' },
+      { id: 'Thu', title: '木曜日 Thu' },
+      { id: 'Fri', title: '金曜日 Fri' },
+      { id: 'Sat', title: '土曜日 Sat' },
       { id: 'Sun', title: '日曜日 Sun' }
     ];
 
-    // --- 安全資料載入 ---
     function loadStoreData() {
       try {
         const data = localStorage.getItem('pro_weekly_data');
@@ -206,13 +257,19 @@
         if (showAlert) alert('✅ 計畫已成功儲存！');
       } catch (e) {
         console.error('儲存失敗：', e);
-        alert('⚠️ 儲存失敗！如果您使用的是 iPhone/Safari 無痕模式，請關閉無痕模式後再試試看喔！');
+        alert('⚠️ 儲存失敗！如果您使用的是無痕模式，請關閉後再試試看。');
       }
     }
 
     function init() {
-      document.getElementById('weeklyGoal').value = store.goal || '';
-      document.getElementById('weeklyGoal').addEventListener('input', (e) => { store.goal = e.target.value; saveData(); });
+      const goalEl = document.getElementById('weeklyGoal');
+      if (goalEl) {
+        goalEl.value = store.goal || '';
+        goalEl.addEventListener('input', (e) => {
+          store.goal = e.target.value;
+          saveData();
+        });
+      }
       renderHabits();
       renderGrid();
     }
@@ -222,22 +279,34 @@
       if (!input.value.trim()) return;
       store.habits.push({ text: input.value.trim(), done: false });
       input.value = '';
-      renderHabits();
       saveData();
+      renderHabits();
     }
 
-    function toggleHabit(idx) { store.habits[idx].done = !store.habits[idx].done; renderHabits(); saveData(); }
-    function deleteHabit(idx) { store.habits.splice(idx, 1); renderHabits(); saveData(); }
+    function toggleHabit(idx) {
+      if (!store.habits[idx]) return;
+      store.habits[idx].done = !store.habits[idx].done;
+      saveData();
+      renderHabits();
+    }
+
+    function deleteHabit(idx) {
+      if (!store.habits[idx]) return;
+      store.habits.splice(idx, 1);
+      saveData();
+      renderHabits();
+    }
 
     function renderHabits() {
       const list = document.getElementById('habitList');
+      if (!list) return;
       list.innerHTML = '';
       let doneCount = 0;
       store.habits.forEach((h, i) => {
         if (h.done) doneCount++;
         list.innerHTML += `
           <li style="display:flex; justify-content:space-between; align-items:center; padding:0.2rem 0;">
-            <label style="cursor:pointer; font-size:0.88rem;" class="${h.done ? 'completed' : ''}">
+            <label style="cursor:pointer; font-size:0.88rem; color:var(--text-main);" class="${h.done ? 'completed' : ''}">
               <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHabit(${i})"> ${h.text}
             </label>
             <button class="del-btn" onclick="deleteHabit(${i})">✕</button>
@@ -258,6 +327,7 @@
 
     function renderGrid() {
       const grid = document.getElementById('plannerGrid');
+      if (!grid) return;
       grid.innerHTML = '';
 
       days.forEach(d => {
@@ -279,7 +349,7 @@
           </div>`;
       });
 
-      const sortedTasks = [...store.tasks].sort((a, b) => a.time.localeCompare(b.time));
+      const sortedTasks = [...store.tasks].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
       sortedTasks.forEach((t) => {
         const slot = getTaskSlot(t.time);
         const listEl = document.getElementById(`${t.day}-${slot}-tasks`);
@@ -308,15 +378,26 @@
       const task = { text, day, time, done: false };
       store.tasks.push(task);
       document.getElementById('taskInput').value = '';
-      renderGrid();
       saveData();
+      renderGrid();
       if (downloadCalendar) {
         downloadICSForTask(task);
       }
     }
 
-    function toggleTask(i) { store.tasks[i].done = !store.tasks[i].done; renderGrid(); saveData(); }
-    function deleteTask(i) { store.tasks.splice(i, 1); renderGrid(); saveData(); }
+    function toggleTask(i) {
+      if (!store.tasks[i]) return;
+      store.tasks[i].done = !store.tasks[i].done;
+      saveData();
+      renderGrid();
+    }
+
+    function deleteTask(i) {
+      if (!store.tasks[i]) return;
+      store.tasks.splice(i, 1);
+      saveData();
+      renderGrid();
+    }
 
     function exportMarkdown() {
       let md = `# 📝 本週核心目標\n${store.goal || '未設定'}\n\n`;
@@ -499,8 +580,8 @@ END:VCALENDAR`;
       store.habits = newHabits;
       store.tasks = newTasks;
       
-      init();
       saveData();
+      init();
       document.getElementById('importInput').value = '';
       alert('🎉 成功！Markdown 檔案匯入成功！');
     }
@@ -514,8 +595,7 @@ END:VCALENDAR`;
       }
     }
 
-    // 啟動初始化
-    init();
+    document.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
