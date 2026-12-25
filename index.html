@@ -125,24 +125,31 @@
       flex: 1; 
       line-height: 1.4;
       word-break: break-word;
-      color: var(--text-main) !important;
-      opacity: 1 !important;
-    }
-    .task-content span {
-      color: var(--text-main) !important;
-      opacity: 1 !important;
     }
     .task-content input[type="checkbox"] {
       margin-top: 3px;
       flex-shrink: 0;
     }
-    /* 保留刪除線，但無論是否打勾，文字顏色都統一為一樣深 */
+    /* 強制全站任務、時段、習慣文字統一為一樣深的 #222222 */
+    .time-title,
+    .task-item,
+    .task-content,
+    .task-content span,
+    .completed,
+    .task-content.completed,
+    .task-content.completed span,
+    .task-content input[type="checkbox"]:checked + span,
+    #habitList label {
+      color: #222222 !important;
+      opacity: 1 !important;
+      font-weight: 500;
+    }
+    /* 只保留刪除線，不改任何顏色與透明度 */
     .completed,
     .task-content.completed span,
     .task-content input[type="checkbox"]:checked + span {
       text-decoration: line-through !important;
-      color: var(--text-main) !important;
-      opacity: 1 !important;
+      text-decoration-color: #222222 !important;
     }
     
     .task-actions { 
