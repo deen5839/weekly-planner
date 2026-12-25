@@ -219,13 +219,15 @@
 
   <script>
     const days = [
-      { id: 'Mon', title: '月曜日 Mon' }, { id: 'Tue', title: '火曜日 Tue' },
-      { id: 'Wed', title: '水曜日 Wed' }, { id: 'Thu', title: '木曜日 Thu' },
-      { id: 'Fri', title: '金曜日 Fri' }, { id: 'Sat', title: '土曜日 Sat' },
+      { id: 'Mon', title: '月曜日 Mon' },
+      { id: 'Tue', title: '火曜日 Tue' },
+      { id: 'Wed', title: '水曜日 Wed' },
+      { id: 'Thu', title: '木曜日 Thu' },
+      { id: 'Fri', title: '金曜日 Fri' },
+      { id: 'Sat', title: '土曜日 Sat' },
       { id: 'Sun', title: '日曜日 Sun' }
     ];
 
-    // --- 安全資料載入 ---
     function loadStoreData() {
       try {
         const data = localStorage.getItem('pro_weekly_data');
@@ -248,13 +250,19 @@
         if (showAlert) alert('✅ 計畫已成功儲存！');
       } catch (e) {
         console.error('儲存失敗：', e);
-        alert('⚠️ 儲存失敗！如果您使用的是 iPhone/Safari 無痕模式，請關閉無痕模式後再試試看喔！');
+        alert('⚠️ 儲存失敗！如果您使用的是無痕模式，請關閉後再試試看。');
       }
     }
 
     function init() {
-      document.getElementById('weeklyGoal').value = store.goal || '';
-      document.getElementById('weeklyGoal').addEventListener('input', (e) => { store.goal = e.target.value; saveData(); });
+      const goalEl = document.getElementById('weeklyGoal');
+      if (goalEl) {
+        goalEl.value = store.goal || '';
+        goalEl.addEventListener('input', (e) => {
+          store.goal = e.target.value;
+          saveData();
+        });
+      }
       renderHabits();
       renderGrid();
     }
@@ -284,6 +292,7 @@
 
     function renderHabits() {
       const list = document.getElementById('habitList');
+      if (!list) return;
       list.innerHTML = '';
       let doneCount = 0;
       store.habits.forEach((h, i) => {
@@ -311,6 +320,7 @@
 
     function renderGrid() {
       const grid = document.getElementById('plannerGrid');
+      if (!grid) return;
       grid.innerHTML = '';
 
       days.forEach(d => {
@@ -332,7 +342,7 @@
           </div>`;
       });
 
-      const sortedTasks = [...store.tasks].sort((a, b) => a.time.localeCompare(b.time));
+      const sortedTasks = [...store.tasks].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
       sortedTasks.forEach((t) => {
         const slot = getTaskSlot(t.time);
         const listEl = document.getElementById(`${t.day}-${slot}-tasks`);
@@ -499,4 +509,86 @@ END:VCALENDAR`;
     }
 
     function downloadTaskICS(index) {
-      const task = store.tasks
+      const task = store.tasks[index];
+      if (!task) return;
+      downloadICSForTask(task);
+    }
+
+    function parseFromTextarea() {
+      const mdText = document.getElementById('importInput').value.trim();
+      if (!mdText) {
+        alert('請先在文字框貼上 Markdown 文字喔！');
+        return;
+      }
+
+      let newGoal = '';
+      let newHabits = [];
+      let newTasks = [];
+
+      const lines = mdText.split('\n');
+      let currentSection = '';
+      let currentDay = '';
+      let currentTime = '09:00';
+
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+
+        if (trimmed.includes('本週核心目標')) { currentSection = 'goal'; return; }
+        if (trimmed.includes('習慣追蹤器')) { currentSection = 'habits'; return; }
+        if (trimmed.includes('週間排程')) { currentSection = 'tasks'; return; }
+
+        if (currentSection === 'goal') {
+          if (trimmed !== '未設定' && !trimmed.startsWith('#')) newGoal += trimmed + ' ';
+        } else if (currentSection === 'habits') {
+          if (trimmed.includes('[') && trimmed.includes(']')) {
+            const isDone = trimmed.includes('[x]') || trimmed.includes('[X]');
+            const hText = trimmed.replace(/.*\[[ xX]\]/, '').trim();
+            if (hText) newHabits.push({ text: hText, done: isDone });
+          }
+        } else if (currentSection === 'tasks') {
+          if (trimmed.includes('Mon') || trimmed.includes('一')) currentDay = 'Mon';
+          else if (trimmed.includes('Tue') || trimmed.includes('二')) currentDay = 'Tue';
+          else if (trimmed.includes('Wed') || trimmed.includes('三')) currentDay = 'Wed';
+          else if (trimmed.includes('Thu') || trimmed.includes('四')) currentDay = 'Thu';
+          else if (trimmed.includes('Fri') || trimmed.includes('五')) currentDay = 'Fri';
+          else if (trimmed.includes('Sat') || trimmed.includes('六')) currentDay = 'Sat';
+          else if (trimmed.includes('Sun') || trimmed.includes('日')) currentDay = 'Sun';
+
+          if (trimmed.includes('上午')) currentTime = '09:00';
+          else if (trimmed.includes('下午')) currentTime = '14:00';
+          else if (trimmed.includes('晚上')) currentTime = '19:00';
+
+          if (trimmed.includes('[') && trimmed.includes(']')) {
+            const isDone = trimmed.includes('[x]') || trimmed.includes('[X]');
+            const tText = trimmed.replace(/.*\[[ xX]\]/, '').trim();
+            if (tText && currentDay) {
+              newTasks.push({ text: tText, day: currentDay, time: currentTime, done: isDone });
+            }
+          }
+        }
+      });
+
+      store.goal = newGoal.trim();
+      store.habits = newHabits;
+      store.tasks = newTasks;
+      
+      saveData();
+      init();
+      document.getElementById('importInput').value = '';
+      alert('🎉 成功！Markdown 檔案匯入成功！');
+    }
+
+    function resetTemplate() {
+      if (confirm('確定要清空並重置所有內容嗎？')) {
+        try {
+          localStorage.removeItem('pro_weekly_data');
+        } catch(e) {}
+        location.reload();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
